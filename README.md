@@ -14,7 +14,7 @@ Useful links:
 * `/src` contains the source code of your Vendure server. All your custom code and plugins should reside here.
 * `/static` contains static (non-code) files such as assets (e.g. uploaded images) and email templates.
 
-## Development
+## Development 
 
 ```
 npm run dev
