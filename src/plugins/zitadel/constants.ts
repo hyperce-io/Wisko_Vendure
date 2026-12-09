@@ -16,6 +16,8 @@ export const ROLES_CLAIM = 'urn:zitadel:iam:org:project:roles';
 export const CATALOG_APP_KEY = 'vendure';
 export const ACCESS_ROLE = 'access';
 export const WISKO_ROLE_PREFIX = 'wisko:';
+/** Roles the ERP sync gave staff before ZITADEL decided Store access (company, organization and store staff roles). */
+export const ERP_GIVEN_ROLE_CODE = /^(company-.+-admin|tenant-.+-admin|staff-.+)$/;
 
 export const ROLE_SYNC_EXCHANGE = 'wisko.auth';
 export const ROLE_SYNC_QUEUE = 'wisko.auth.vendure';
