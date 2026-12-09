@@ -56,7 +56,7 @@ export class TenantAdminResolver {
     }
 
     @Mutation()
-    @Allow(Permission.Authenticated)
+    @Allow(Permission.CreateChannel)
     @Transaction()
     async createTenantChannel(@Ctx() ctx: RequestContext, @Args('input') input: any) {
         // Self-service channel creation remains unchanged

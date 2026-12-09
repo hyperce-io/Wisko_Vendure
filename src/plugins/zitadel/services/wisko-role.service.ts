@@ -1,6 +1,7 @@
 // What ZITADEL says each person may do in the Store, applied as Vendure roles (wisko-auth docs/vendureAuth.md B2, B3).
 // Ticks are grouped by their scope set; each group is one role `wisko:<zitadelUserId>:<hash>` holding the ticked
-// permissions on the channels of that scope. Roles without the `wisko:` prefix are never changed (SuperAdmin aside).
+// permissions on the channels of that scope. Roles without the `wisko:` prefix are never changed (SuperAdmin aside),
+// except the roles the ERP sync gave before ZITADEL decided Store access, which are taken away.
 import { Injectable } from '@nestjs/common';
 import {
     Administrator,
@@ -20,7 +21,7 @@ import {
 } from '@vendure/core';
 import { createHash } from 'node:crypto';
 
-import { ACCESS_ROLE, loggerCtx, WISKO_ROLE_PREFIX, ZITADEL_STRATEGY_NAME } from '../constants';
+import { ACCESS_ROLE, ERP_GIVEN_ROLE_CODE, loggerCtx, WISKO_ROLE_PREFIX, ZITADEL_STRATEGY_NAME } from '../constants';
 import { UserRolesMessage, VendureRoleCatalog } from '../types';
 
 interface WantedRole {
@@ -87,14 +88,15 @@ export class WiskoRoleService {
             Logger.info(`user.roles for ${message.zitadelUserId} at ${message.position} is older than ${lastPosition}; skipped`, loggerCtx);
             return;
         }
-        if (!message.active || message.deleted) {
+        const wantedRoles = message.deleted ? [] : this.wantedRoles(message, catalog);
+        if (!message.active || message.deleted || (!message.platformAdmin && !wantedRoles.length)) {
             await this.sessionService.deleteSessionsByUser(ctx, user);
         }
 
         const personRoles = await this.findRolesWithCodeContaining(ctx, `${WISKO_ROLE_PREFIX}${message.zitadelUserId}:`);
         const stores = await this.loadStores(ctx);
         const wiskoRoles: Role[] = [];
-        for (const wantedRole of message.deleted ? [] : this.wantedRoles(message, catalog)) {
+        for (const wantedRole of wantedRoles) {
             wiskoRoles.push(await this.saveRole(ctx, wantedRole, personRoles, stores));
         }
 
@@ -102,7 +104,12 @@ export class WiskoRoleService {
         const currentRoleIds = administrator.user.roles.map(role => role.id);
         const roleIds = [
             ...administrator.user.roles
-                .filter(role => !role.code.startsWith(WISKO_ROLE_PREFIX) && !idsAreEqual(role.id, superAdminRole.id))
+                .filter(
+                    role =>
+                        !role.code.startsWith(WISKO_ROLE_PREFIX) &&
+                        !ERP_GIVEN_ROLE_CODE.test(role.code) &&
+                        !idsAreEqual(role.id, superAdminRole.id),
+                )
                 .map(role => role.id),
             ...(message.platformAdmin && !message.deleted ? [superAdminRole.id] : []),
             ...wiskoRoles.map(role => role.id),
