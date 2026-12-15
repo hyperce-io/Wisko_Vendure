@@ -1,0 +1,68 @@
+{{> header title="Your gift card" }}
+
+<mj-raw>
+    <style type="text/css">
+    .callout {
+        background-color: #375a67;
+        padding: 15px 0;
+    }
+    .callout-large > div {
+        text-align: center !important;
+        color: #fff !important;
+        font-size: 16px !important;
+        font-weight: bold;
+        padding: 0;
+    }
+    .callout-small > div {
+        text-align: center !important;
+        color: #fff !important;
+        font-size: 14px !important;
+        padding: 0;
+    }
+    .bg-off-white {
+        background-color: #f5f5f5;
+    }
+    </style>
+</mj-raw>
+
+<mj-section css-class="bg-off-white">
+    <mj-column>
+        <mj-text>
+            Dear {{#if recipientName}}{{ recipientName }}{{else}}customer{{/if}},
+        </mj-text>
+        <mj-text>
+            You have received a gift card worth {{ formatMoney value currencyCode 'en' }}.
+        </mj-text>
+        {{#if message}}
+        <mj-text>
+            <em>"{{ message }}"</em>
+        </mj-text>
+        {{/if}}
+    </mj-column>
+</mj-section>
+
+<mj-section css-class="callout">
+    <mj-column>
+        <mj-text css-class="callout-large"><strong>Gift card code</strong></mj-text>
+        <mj-text css-class="callout-small">{{ code }}</mj-text>
+    </mj-column>
+    <mj-column>
+        <mj-text css-class="callout-large"><strong>Balance</strong></mj-text>
+        <mj-text css-class="callout-small">{{ formatMoney balance currencyCode 'en' }}</mj-text>
+    </mj-column>
+    <mj-column>
+        <mj-text css-class="callout-large"><strong>Valid until</strong></mj-text>
+        <mj-text css-class="callout-small">{{ formatDate expiresAt }}</mj-text>
+    </mj-column>
+</mj-section>
+
+<mj-section css-class="bg-off-white">
+    <mj-column>
+        <mj-text>
+            Enter this code as a gift card at checkout in our online store. It can be used over more than one order until
+            its balance is spent. Keep it safe: anyone with the code can spend it.
+        </mj-text>
+    </mj-column>
+</mj-section>
+
+{{> footer }}

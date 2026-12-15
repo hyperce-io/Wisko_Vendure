@@ -239,6 +239,7 @@ export class ProductSyncService {
           erpItemGroups: variantInput.itemGroups,
         }),
         ...(variantInput.brand !== undefined && { erpBrand: variantInput.brand }),
+        ...(variantInput.isGiftCard !== undefined && { isGiftCard: variantInput.isGiftCard }),
       };
 
       if (existing) {

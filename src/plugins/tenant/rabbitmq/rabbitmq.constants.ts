@@ -37,6 +37,9 @@ export const ROUTING_KEYS = {
   ORDER_DELIVERED: "order.delivered",
   ORDER_CANCELLED: "order.cancelled",
 
+  GIFT_CARD_REFUNDED: "gift_card.refunded",
+  GIFT_CARD_EXPIRED: "gift_card.expired",
+
   CUSTOMER_REGISTERED: "customer.registered",
   CUSTOMER_UPDATED: "customer.updated",
   CUSTOMER_DELETED: "customer.deleted",

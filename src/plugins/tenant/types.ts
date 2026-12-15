@@ -202,6 +202,8 @@ export interface ProductVariantInput {
   itemGroups?: string[];
   /** The ERP Brand. */
   brand?: string | null;
+  /** The ERP Item is a gift card. */
+  isGiftCard?: boolean;
 }
 
 export interface SyncProductInput {
@@ -316,6 +318,7 @@ declare module "@vendure/core/dist/entity/custom-entity-fields" {
     seoSchema: string | null;
   }
   interface CustomProductVariantFields {
+    isGiftCard: boolean;
     weight: number | null;
     erpItemGroups: string[] | null;
     erpBrand: string | null;
