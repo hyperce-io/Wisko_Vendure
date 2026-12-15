@@ -20,11 +20,12 @@ import { giftCardEligibilityChecker } from './config/gift-card-eligibility-check
 import { GiftCardOrderInterceptor } from './config/gift-card-order-interceptor';
 import { giftCardOrderProcess } from './config/gift-card-order-process';
 import { giftCardPaymentHandler } from './config/gift-card-payment-handler';
+import { giftCardOnlyShippingChecker } from './config/gift-card-shipping-eligibility-checker';
 import { giftCardExpiryTask, giftCardHoldReleaseTask } from './config/gift-card-tasks';
 import { GIFT_CARD_PAYMENT_METHOD_CODE, GIFT_CARD_PLUGIN_OPTIONS, loggerCtx } from './constants';
 import { GiftCard } from './entities/gift-card.entity';
 import { GiftCardTransaction } from './entities/gift-card-transaction.entity';
-import { GiftCardPaymentMethodService } from './services/gift-card-payment-method.service';
+import { GiftCardChannelSetupService } from './services/gift-card-channel-setup.service';
 import { GiftCardService } from './services/gift-card.service';
 import { PluginInitOptions } from './types';
 
@@ -40,7 +41,7 @@ import { PluginInitOptions } from './types';
     providers: [
         { provide: GIFT_CARD_PLUGIN_OPTIONS, useFactory: () => GiftCardPlugin.options },
         GiftCardService,
-        GiftCardPaymentMethodService,
+        GiftCardChannelSetupService,
     ],
     shopApiExtensions: {
         schema: shopApiExtensions,
@@ -79,6 +80,7 @@ import { PluginInitOptions } from './types';
             ...(config.paymentOptions.paymentMethodEligibilityCheckers ?? []),
             giftCardEligibilityChecker,
         ];
+        config.shippingOptions.shippingEligibilityCheckers.push(giftCardOnlyShippingChecker);
         config.orderOptions.process = [...(config.orderOptions.process ?? []), giftCardOrderProcess];
         config.orderOptions.orderInterceptors = [...(config.orderOptions.orderInterceptors ?? []), new GiftCardOrderInterceptor()];
         config.schedulerOptions.tasks.push(giftCardExpiryTask, giftCardHoldReleaseTask);
@@ -94,7 +96,7 @@ export class GiftCardPlugin implements OnApplicationBootstrap {
         private eventBus: EventBus,
         private orderService: OrderService,
         private processContext: ProcessContext,
-        private giftCardPaymentMethodService: GiftCardPaymentMethodService,
+        private giftCardChannelSetupService: GiftCardChannelSetupService,
     ) {}
 
     static init(options: Partial<PluginInitOptions>): Type<GiftCardPlugin> {
@@ -110,12 +112,12 @@ export class GiftCardPlugin implements OnApplicationBootstrap {
         if (!this.processContext.isServer) {
             return;
         }
-        await this.giftCardPaymentMethodService.ensureInEveryChannel().catch(error => Logger.error(error.message, loggerCtx));
+        await this.giftCardChannelSetupService.ensureInEveryChannel().catch(error => Logger.error(error.message, loggerCtx));
         this.eventBus
             .ofType(ChannelEvent)
             .pipe(filter(event => event.type === 'created'))
             .subscribe(() =>
-                this.giftCardPaymentMethodService.ensureInEveryChannel().catch(error => Logger.error(error.message, loggerCtx)),
+                this.giftCardChannelSetupService.ensureInEveryChannel().catch(error => Logger.error(error.message, loggerCtx)),
             );
     }
 
