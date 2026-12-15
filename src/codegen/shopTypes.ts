@@ -1972,6 +1972,8 @@ export type Mutation = {
   applyCouponCode: ApplyCouponCodeResult;
   /** Authenticates the user using a named authentication strategy */
   authenticate: AuthenticationResult;
+  buyNow: UpdateOrderItemsResult;
+  cancelBuyNow?: Maybe<Order>;
   createComplaint: Complaint;
   /** Create a new Customer Address */
   createCustomerAddress: Address;
@@ -2119,6 +2121,12 @@ export type MutationApplyCouponCodeArgs = {
 export type MutationAuthenticateArgs = {
   input: AuthenticationInput;
   rememberMe?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationBuyNowArgs = {
+  productVariantId: Scalars['ID']['input'];
+  quantity: Scalars['Int']['input'];
 };
 
 
