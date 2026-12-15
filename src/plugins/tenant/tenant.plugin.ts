@@ -17,6 +17,7 @@ import {
   abandonedCartTask,
 } from "./events/abandoned-cart.publisher";
 import { CustomerEventPublisher } from "./events/customer-event.publisher";
+import { GiftCardEventPublisher } from "./events/gift-card-event.publisher";
 import { OrderEventPublisher } from "./events/order-event.publisher";
 import { TenantChannelHandler } from "./events/tenant-channel.handler";
 import { TenantBoundaryGuard } from "./guards/tenant-boundary.guard";
@@ -60,6 +61,7 @@ import "./types";
     PrivacyErasureService,
     TenantChannelHandler,
     OrderEventPublisher,
+    GiftCardEventPublisher,
     CustomerEventPublisher,
     AbandonedCartPublisher,
     TenantBoundaryGuard,
@@ -212,6 +214,21 @@ import "./types";
       },
     );
     config.customFields.ProductVariant.push(
+      {
+        name: "isGiftCard",
+        type: "boolean",
+        defaultValue: false,
+        nullable: false,
+        readonly: true,
+        public: true,
+        label: [{ languageCode: LanguageCode.en, value: "Gift card" }],
+        description: [
+          {
+            languageCode: LanguageCode.en,
+            value: "Set by the ERP. Buying it issues a gift card worth what was paid, e-mailed to the recipient.",
+          },
+        ],
+      },
       {
         name: "weight",
         type: "float",

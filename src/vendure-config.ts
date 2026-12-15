@@ -18,6 +18,8 @@ import { ComplaintPlugin } from './plugins/complaint/complaint.plugin';
 import { FaqPlugin } from './plugins/faq/faq.plugin';
 import { ReviewsPlugin } from './plugins/reviews/reviews.plugin';
 import { BuyNowPlugin } from './plugins/buy-now/buy-now.plugin';
+import { giftCardEmailHandler } from './plugins/gift-card/config/gift-card-email-handler';
+import { GiftCardPlugin } from './plugins/gift-card/gift-card.plugin';
 import { WishlistPlugin } from './plugins/wishlist/wishlist.plugin';
 import { ZitadelAuthenticationStrategy } from './plugins/zitadel/zitadel-authentication.strategy';
 import { ZitadelPlugin } from './plugins/zitadel/zitadel.plugin';
@@ -104,7 +106,7 @@ export const config: VendureConfig = {
             devMode: true,
             outputPath: path.join(__dirname, '../static/email/test-emails'),
             route: 'mailbox',
-            handlers: defaultEmailHandlers,
+            handlers: [...defaultEmailHandlers, giftCardEmailHandler],
             templateLoader: new FileBasedTemplateLoader(path.join(__dirname, '../static/email/templates')),
             globalTemplateVars: {
                 // Links in customer emails point at the storefront; set these per environment.
@@ -126,6 +128,7 @@ export const config: VendureConfig = {
         TenantPlugin,
         WishlistPlugin,
         BuyNowPlugin,
+        GiftCardPlugin.init({}),
         ReviewsPlugin,
         FaqPlugin.init({}),
         ComplaintPlugin,
