@@ -4,7 +4,6 @@ export const loggerCtx = 'ZitadelPlugin';
 export const ZITADEL_STRATEGY_NAME = 'zitadel';
 
 export const WISKO_AUTH_PATH = 'wisko-auth';
-export const SIGNED_OUT_QUERY = 'signedout';
 export const ERROR_QUERY = 'error';
 export const NO_ACCESS_ERROR = 'no-access';
 export const SIGN_IN_FAILED_ERROR = 'failed';

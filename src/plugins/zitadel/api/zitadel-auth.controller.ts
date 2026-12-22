@@ -18,7 +18,6 @@ import {
     NO_ACCESS_ERROR,
     PENDING_SIGN_IN_MS,
     SIGN_IN_FAILED_ERROR,
-    SIGNED_OUT_QUERY,
     WISKO_AUTH_PATH,
     ZITADEL_PLUGIN_OPTIONS,
     ZITADEL_STRATEGY_NAME,
@@ -43,7 +42,7 @@ export class ZitadelAuthController {
         if (!req.session) return res.redirect(this.dashboardLoginUrl({ [ERROR_QUERY]: SIGN_IN_FAILED_ERROR }));
         if (req.session.wiskoSignedIn && req.session.token === '') {
             req.session.wiskoSignedIn = null;
-            return res.redirect(endSessionUrl(this.options, this.dashboardLoginUrl({ [SIGNED_OUT_QUERY]: '1' })));
+            return res.redirect(endSessionUrl(this.options, this.signInUrl()));
         }
         const pendingSignIn = startSignIn(this.dashboardReturnPath(returnTo));
         req.session.wiskoPendingSignIn = pendingSignIn;
@@ -71,7 +70,7 @@ export class ZitadelAuthController {
         try {
             const identity = await finishSignIn(this.options, this.callbackUrl(), pendingSignIn, code);
             if (identity.signedInAt.getTime() + this.options.sessionHours * 3600_000 <= Date.now()) {
-                return res.redirect(endSessionUrl(this.options, this.dashboardLoginUrl({ [SIGNED_OUT_QUERY]: '1' })));
+                return res.redirect(endSessionUrl(this.options, this.signInUrl()));
             }
             const user = await this.signInService.findAdminUser(identity);
             const session = await this.authService.createAuthenticatedSessionForUser(ctx, user, ZITADEL_STRATEGY_NAME, 'admin');
@@ -102,7 +101,7 @@ export class ZitadelAuthController {
         if (user) await this.sessionService.deleteSessionsByUser(ctx, user);
         setSessionToken({ sessionToken: '', rememberMe: false, authOptions: this.configService.authOptions, req, res });
         if (req.session) req.session.wiskoSignedIn = null;
-        return res.redirect(endSessionUrl(this.options, this.dashboardLoginUrl({ [SIGNED_OUT_QUERY]: '1' })));
+        return res.redirect(endSessionUrl(this.options, this.signInUrl()));
     }
 
     @Post('backchannel-logout')
@@ -122,6 +121,10 @@ export class ZitadelAuthController {
 
     private callbackUrl(): string {
         return `${this.options.vendureUrl}/${WISKO_AUTH_PATH}/callback`;
+    }
+
+    private signInUrl(): string {
+        return `${this.options.vendureUrl}/${WISKO_AUTH_PATH}/login`;
     }
 
     private dashboardLoginUrl(query: Record<string, string>): string {
