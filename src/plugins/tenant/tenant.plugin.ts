@@ -22,11 +22,13 @@ import { OrderEventPublisher } from "./events/order-event.publisher";
 import { TenantChannelHandler } from "./events/tenant-channel.handler";
 import { TenantBoundaryGuard } from "./guards/tenant-boundary.guard";
 import { wiskoErpPaymentHandler } from "./payment/wisko-erp-payment-handler";
+import { wiskoGatewayPaymentHandler } from "./payment/wisko-gateway-payment-handler";
 import {
   erpItemsCondition,
   erpItemsDiscountAction,
 } from "./promotion/erp-items-promotion";
 import { RabbitMQConsumer } from "./rabbitmq/rabbitmq.consumer";
+import { PaymentRouteConsumer } from "./rabbitmq/payment-route.consumer";
 import { RabbitMQMessageHandler } from "./rabbitmq/rabbitmq.handler";
 import { RabbitMQPublisher } from "./rabbitmq/rabbitmq.publisher";
 import { B2bCustomerSyncService } from "./services/b2b-customer-sync.service";
@@ -66,6 +68,7 @@ import "./types";
     AbandonedCartPublisher,
     TenantBoundaryGuard,
     RabbitMQConsumer,
+    PaymentRouteConsumer,
     RabbitMQPublisher,
     RabbitMQMessageHandler,
   ],
@@ -79,7 +82,7 @@ import "./types";
   },
   dashboard: "./dashboard/index.tsx",
   configuration: (config: RuntimeVendureConfig) => {
-    config.paymentOptions.paymentMethodHandlers.push(wiskoErpPaymentHandler);
+    config.paymentOptions.paymentMethodHandlers.push(wiskoErpPaymentHandler, wiskoGatewayPaymentHandler);
     config.promotionOptions.promotionConditions.push(erpItemsCondition);
     config.promotionOptions.promotionActions.push(erpItemsDiscountAction);
     config.schedulerOptions.tasks.push(abandonedCartTask);

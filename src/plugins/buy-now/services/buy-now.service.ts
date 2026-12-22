@@ -15,6 +15,7 @@ import {
     UserInputError,
 } from '@vendure/core';
 
+import { PaymentGatewayService } from '../../payment-gateway/payment-gateway.service';
 import { lockOrderRow } from '../../shared/lock-order-row';
 import { BUY_NOW_CANCEL_FAILED_MESSAGE, loggerCtx } from '../constants';
 
@@ -29,6 +30,7 @@ export class BuyNowService {
         private orderService: OrderService,
         private sessionService: SessionService,
         private activeOrderService: ActiveOrderService,
+        private paymentGatewayService: PaymentGatewayService,
     ) {}
 
     async buyNow(
@@ -102,6 +104,10 @@ export class BuyNowService {
         const order = await this.orderService.findOne(ctx, orderId);
         if (!order?.active || !order.customFields.isBuyNow) {
             return;
+        }
+        const paymentProblem = await this.paymentGatewayService.cancellationProblem(ctx, order);
+        if (paymentProblem) {
+            throw new UserInputError(paymentProblem);
         }
         const payments = await this.orderService.getOrderPayments(ctx, order.id);
         if (payments.length === 0) {

@@ -1,5 +1,6 @@
 import { NATIVE_AUTH_STRATEGY_NAME, PluginCommonModule, VendurePlugin } from '@vendure/core';
 
+import { PaymentGatewayPlugin } from '../payment-gateway/payment-gateway.plugin';
 import { shopApiExtensions } from './api/api-extensions';
 import { BuyNowShopResolver } from './api/buy-now-shop.resolver';
 import { BuyNowActiveOrderStrategy } from './config/buy-now-active-order-strategy';
@@ -12,7 +13,7 @@ import './types';
  * one-item order, `cancelBuyNow` drops it and hands the cart back, and logging in drops it too.
  */
 @VendurePlugin({
-    imports: [PluginCommonModule],
+    imports: [PluginCommonModule, PaymentGatewayPlugin],
     providers: [BuyNowService],
     shopApiExtensions: {
         schema: shopApiExtensions,

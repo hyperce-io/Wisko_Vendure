@@ -25,6 +25,7 @@ import {
     SyncChannelInput,
     SyncCompanyInput,
     SyncInvoiceInput,
+    PaymentRouteInput,
     SyncPaymentMethodInput,
     SyncProductContentInput,
     SyncProductInput,
@@ -143,6 +144,12 @@ export class RabbitMQMessageHandler {
         break;
       case ROUTING_KEYS.PAYMENT_METHOD_DELETED:
         await this.handlePaymentMethodDelete(ctx, payload);
+        break;
+      case ROUTING_KEYS.PAYMENT_ROUTE_ACTIVATED:
+        await this.paymentMethodSyncService.activateGatewayMethod(ctx, this.paymentRouteInput(payload));
+        break;
+      case ROUTING_KEYS.PAYMENT_ROUTE_DEACTIVATED:
+        await this.paymentMethodSyncService.deactivateGatewayMethod(ctx, this.paymentRouteInput(payload));
         break;
 
       // Shipping method
@@ -504,8 +511,17 @@ export class RabbitMQMessageHandler {
       description: payload.description,
       enabled: payload.enabled !== false,
       type: payload.type,
+      isGateway: payload.is_gateway === true,
+      provider: typeof payload.provider === "string" ? payload.provider : null,
     };
+    if (input.isGateway && !input.provider) throw new Error("provider is required for a gateway method");
     await this.paymentMethodSyncService.syncPaymentMethod(ctx, input);
+  }
+
+  private paymentRouteInput(payload: any): PaymentRouteInput {
+    if (!payload.erp_channel_id) throw new Error("erp_channel_id is required");
+    if (!payload.code) throw new Error("code is required");
+    return { erpChannelId: payload.erp_channel_id, code: payload.code };
   }
 
   private async handlePaymentMethodDelete(ctx: RequestContext, payload: any) {

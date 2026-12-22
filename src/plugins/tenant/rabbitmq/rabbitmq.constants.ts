@@ -3,6 +3,12 @@ export const RABBITMQ_QUEUE = "wisko.sync.vendure";
 export const RABBITMQ_DLX_EXCHANGE = "wisko.sync.dlx";
 export const RABBITMQ_DLQ = "wisko.sync.vendure.dlq";
 
+// The payment server's exchange. It declares and binds the routes queue too, so messages wait for Vendure.
+export const PAYMENT_EXCHANGE = "wisko.payment";
+export const PAYMENT_ROUTE_QUEUE = "wisko.payment.vendure.routes";
+export const PAYMENT_ROUTE_DEAD_QUEUE = "wisko.payment.vendure.routes.dlq";
+export const PAYMENT_ROUTE_RETRY_DELAYS_SECONDS = [5, 30, 120, 300];
+
 export const ROUTING_KEYS = {
   COMPANY_CREATED: "company.created",
   COMPANY_UPDATED: "company.updated",
@@ -58,6 +64,10 @@ export const ROUTING_KEYS = {
   PAYMENT_METHOD_CREATED: "payment_method.created",
   PAYMENT_METHOD_UPDATED: "payment_method.updated",
   PAYMENT_METHOD_DELETED: "payment_method.deleted",
+
+  // Inbound from the payment server (wisko.payment), read by PaymentRouteConsumer.
+  PAYMENT_ROUTE_ACTIVATED: "payment_route.activated",
+  PAYMENT_ROUTE_DEACTIVATED: "payment_route.deactivated",
 
   TAX_CATEGORY_UPDATED: "tax_category.updated",
 
