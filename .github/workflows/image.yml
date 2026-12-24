@@ -1,6 +1,6 @@
 name: Image
 
-# Builds the image on the hyperce-ci runners, pushes it to dokployhub.azurecr.io and has Dokploy
+# Builds the image on GitHub-hosted runners (free for this public repo; our own runners only serve private repos), pushes it to dokployhub.azurecr.io and has Dokploy
 # (wisko-vendure, wisko-staging) pull it. Dokploy no longer builds this app on its own servers.
 on:
   push:
@@ -19,7 +19,7 @@ env:
 
 jobs:
   image:
-    runs-on: hyperce-ci
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
