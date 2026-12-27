@@ -13,6 +13,7 @@ import { defaultEmailHandlers, EmailPlugin, FileBasedTemplateLoader } from '@ven
 import { AssetServerPlugin, configureS3AssetStorage } from '@vendure/asset-server-plugin';
 import { DashboardPlugin } from '@vendure/dashboard/plugin';
 import { GraphiqlPlugin } from '@vendure/graphiql-plugin';
+import { PaymentGatewayPlugin } from './plugins/payment-gateway/payment-gateway.plugin';
 import { TenantPlugin } from './plugins/tenant/tenant.plugin';
 import { ComplaintPlugin } from './plugins/complaint/complaint.plugin';
 import { FaqPlugin } from './plugins/faq/faq.plugin';
@@ -126,6 +127,7 @@ export const config: VendureConfig = {
                 : path.join(__dirname, 'dashboard'),
         }),
         TenantPlugin,
+        PaymentGatewayPlugin,
         WishlistPlugin,
         BuyNowPlugin,
         GiftCardPlugin.init({}),

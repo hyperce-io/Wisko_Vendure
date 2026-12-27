@@ -24,6 +24,10 @@ declare global {
             ZITADEL_CLIENT_SECRET: string;
             ZITADEL_SERVICE_TOKEN: string;
             ZITADEL_SESSION_HOURS: string;
+            PAYMENT_SERVER_URL: string;
+            PAYMENT_SERVER_PROJECT_ID: string;
+            PAYMENTS_KEY_FILE?: string;
+            PAYMENTS_KEY_BASE64?: string;
             VENDURE_URL: string;
             SMTP_HOST: string;
             SMTP_PORT: string;

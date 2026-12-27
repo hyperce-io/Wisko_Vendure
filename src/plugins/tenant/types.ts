@@ -53,6 +53,14 @@ export interface SyncPaymentMethodInput {
   description?: string;
   enabled: boolean;
   type: string;
+  isGateway: boolean;
+  provider: string | null;
+}
+
+/** payment_route.* from the payment server: the method may (activated) or may not (deactivated) take payments in this store. */
+export interface PaymentRouteInput {
+  erpChannelId: string;
+  code: string;
 }
 
 export interface SyncShippingMethodInput {
