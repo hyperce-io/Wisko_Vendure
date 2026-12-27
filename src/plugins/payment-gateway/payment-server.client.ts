@@ -54,7 +54,9 @@ export class PaymentServerClient {
     }
 
     isConfigured(): boolean {
-        return Boolean(process.env.PAYMENT_SERVER_URL && process.env.PAYMENTS_KEY_FILE);
+        return Boolean(
+            process.env.PAYMENT_SERVER_URL && (process.env.PAYMENTS_KEY_BASE64 || process.env.PAYMENTS_KEY_FILE),
+        );
     }
 
     voidPayment(paymentId: string): Promise<GatewayPayment> {
@@ -88,7 +90,7 @@ export class PaymentServerClient {
     private async token(): Promise<string> {
         if (this.accessToken && Date.now() < this.accessToken.renewAt) return this.accessToken.value;
         const issuer = this.setting('ZITADEL_ISSUER').replace(/\/$/, '');
-        const serviceKey = JSON.parse(await readFile(this.setting('PAYMENTS_KEY_FILE'), 'utf8')) as ServiceKey;
+        const serviceKey = await this.serviceKey();
         const response = await fetch(`${issuer}/oauth/v2/token`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -110,6 +112,18 @@ export class PaymentServerClient {
             renewAt: Date.now() + Math.max(expiresInSeconds - TOKEN_RENEW_MARGIN_SECONDS, 1) * 1000,
         };
         return this.accessToken.value;
+    }
+
+    private async serviceKey(): Promise<ServiceKey> {
+        const encodedKey = process.env.PAYMENTS_KEY_BASE64;
+        const keyJson = encodedKey
+            ? Buffer.from(encodedKey, 'base64').toString('utf8')
+            : await readFile(this.setting('PAYMENTS_KEY_FILE'), 'utf8');
+        try {
+            return JSON.parse(keyJson) as ServiceKey;
+        } catch {
+            throw new Error(`${encodedKey ? 'PAYMENTS_KEY_BASE64' : 'PAYMENTS_KEY_FILE'} does not hold a valid service key`);
+        }
     }
 
     private setting(name: 'PAYMENT_SERVER_URL' | 'PAYMENT_SERVER_PROJECT_ID' | 'PAYMENTS_KEY_FILE' | 'ZITADEL_ISSUER'): string {
