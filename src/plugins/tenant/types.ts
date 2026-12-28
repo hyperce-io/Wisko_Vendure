@@ -99,6 +99,8 @@ export interface SyncPromotionInput {
   skus: string[];
   itemGroups: string[];
   brands: string[];
+  /** The only Vendure customer who gets it, or null for everyone. */
+  vendureCustomerId: string | null;
   minOrderAmount: number;
   /** An items promotion: the least quantity a matching line needs (0 for none). */
   minQty: number;

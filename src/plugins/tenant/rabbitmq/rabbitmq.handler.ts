@@ -584,6 +584,13 @@ export class RabbitMQMessageHandler {
     // min_qty and free_shipping are absent from messages an older ERP queued before it sent them.
     if (payload.min_qty !== undefined && typeof payload.min_qty !== "number")
       throw new Error("min_qty must be a number");
+    // Absent or null means everyone, so a blank or malformed id must fail rather than open the offer.
+    const vendureCustomerId = payload.vendure_customer_id ?? null;
+    if (
+      vendureCustomerId !== null &&
+      (typeof vendureCustomerId !== "string" || !vendureCustomerId)
+    )
+      throw new Error("vendure_customer_id must be a non-empty string or null");
     const input: SyncPromotionInput = {
       erpPromotionId: payload.erp_promotion_id,
       name: payload.name,
@@ -599,6 +606,7 @@ export class RabbitMQMessageHandler {
       skus: payload.skus || [],
       itemGroups: payload.item_groups || [],
       brands: payload.brands || [],
+      vendureCustomerId,
       minOrderAmount: payload.min_order_amount,
       minQty: payload.min_qty ?? 0,
       discountPercentage: payload.discount_percentage,
