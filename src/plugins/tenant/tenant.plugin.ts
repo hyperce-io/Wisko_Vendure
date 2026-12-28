@@ -23,6 +23,7 @@ import { TenantChannelHandler } from "./events/tenant-channel.handler";
 import { TenantBoundaryGuard } from "./guards/tenant-boundary.guard";
 import { wiskoErpPaymentHandler } from "./payment/wisko-erp-payment-handler";
 import { wiskoGatewayPaymentHandler } from "./payment/wisko-gateway-payment-handler";
+import { erpCustomerCondition } from "./promotion/erp-customer-condition";
 import {
   erpItemsCondition,
   erpItemsDiscountAction,
@@ -83,7 +84,10 @@ import "./types";
   dashboard: "./dashboard/index.tsx",
   configuration: (config: RuntimeVendureConfig) => {
     config.paymentOptions.paymentMethodHandlers.push(wiskoErpPaymentHandler, wiskoGatewayPaymentHandler);
-    config.promotionOptions.promotionConditions.push(erpItemsCondition);
+    config.promotionOptions.promotionConditions.push(
+      erpItemsCondition,
+      erpCustomerCondition,
+    );
     config.promotionOptions.promotionActions.push(erpItemsDiscountAction);
     config.schedulerOptions.tasks.push(abandonedCartTask);
     config.schedulerOptions.tasks.push(birthdayPromotionTask, expiredCouponCleanupTask);

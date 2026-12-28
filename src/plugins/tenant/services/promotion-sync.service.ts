@@ -21,6 +21,7 @@ import {
   orderPercentageDiscount,
 } from "@vendure/core";
 import { In, IsNull, Not } from "typeorm";
+import { erpCustomerCondition } from "../promotion/erp-customer-condition";
 import {
   erpItemsCondition,
   erpItemsDiscountAction,
@@ -163,7 +164,22 @@ export class PromotionSyncService {
     });
   }
 
+  /** Vendure applies a promotion only when every one of its conditions passes. */
   private conditionsFor(input: SyncPromotionInput): ConfigurableOperationInput[] {
+    return [
+      ...this.cartConditionsFor(input),
+      ...(input.vendureCustomerId
+        ? [
+            {
+              code: erpCustomerCondition.code,
+              arguments: [{ name: "customerId", value: input.vendureCustomerId }],
+            },
+          ]
+        : []),
+    ];
+  }
+
+  private cartConditionsFor(input: SyncPromotionInput): ConfigurableOperationInput[] {
     if (input.applyOn === "items") {
       return [
         {
