@@ -5434,6 +5434,13 @@ export type PaymentOrderMismatchError = ErrorResult & {
   message: Scalars['String']['output'];
 };
 
+export enum PaymentRefundStatus {
+  FAILED = 'FAILED',
+  IN_PROGRESS = 'IN_PROGRESS',
+  REFUNDED = 'REFUNDED',
+  WAITING = 'WAITING'
+}
+
 /** Returned when there is an error in transitioning the Payment state */
 export type PaymentStateTransitionError = ErrorResult & {
   __typename?: 'PaymentStateTransitionError';
@@ -6514,6 +6521,8 @@ export type Query = {
    * any custom destinations registered via RefundDestinationStrategy.
    */
   refundDestinations: Array<RefundDestination>;
+  /** Refund one of them with refundOrder */
+  refundablePayments: RefundablePaymentList;
   role?: Maybe<Role>;
   roles: RoleList;
   scheduledTasks: Array<ScheduledTask>;
@@ -6842,6 +6851,12 @@ export type QueryRefundDestinationsArgs = {
 };
 
 
+export type QueryRefundablePaymentsArgs = {
+  options?: InputMaybe<RefundablePaymentListOptions>;
+  statuses?: InputMaybe<Array<PaymentRefundStatus>>;
+};
+
+
 export type QueryRoleArgs = {
   id: Scalars['ID']['input'];
 };
@@ -7106,6 +7121,64 @@ export type RefundTargetInput = {
    * of the RefundOrderInput when omitted.
    */
   paymentId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+/** A payment of a cancelled order, or one with a refund */
+export type RefundablePayment = Node & {
+  __typename?: 'RefundablePayment';
+  amount: Scalars['Money']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  methodName: Scalars['String']['output'];
+  order: Order;
+  refundStatus: PaymentRefundStatus;
+  /** What can still be refunded */
+  refundableAmount: Scalars['Money']['output'];
+  refunds: Array<Refund>;
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type RefundablePaymentFilterParameter = {
+  _and?: InputMaybe<Array<RefundablePaymentFilterParameter>>;
+  _or?: InputMaybe<Array<RefundablePaymentFilterParameter>>;
+  amount?: InputMaybe<NumberOperators>;
+  createdAt?: InputMaybe<DateOperators>;
+  id?: InputMaybe<IdOperators>;
+  methodName?: InputMaybe<StringOperators>;
+  orderCode?: InputMaybe<StringOperators>;
+  refundStatus?: InputMaybe<StringOperators>;
+  /** What can still be refunded */
+  refundableAmount?: InputMaybe<NumberOperators>;
+  updatedAt?: InputMaybe<DateOperators>;
+};
+
+export type RefundablePaymentList = PaginatedList & {
+  __typename?: 'RefundablePaymentList';
+  items: Array<RefundablePayment>;
+  totalItems: Scalars['Int']['output'];
+};
+
+export type RefundablePaymentListOptions = {
+  /** Allows the results to be filtered */
+  filter?: InputMaybe<RefundablePaymentFilterParameter>;
+  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  filterOperator?: InputMaybe<LogicalOperator>;
+  /** Skips the first n results, for use in pagination */
+  skip?: InputMaybe<Scalars['Int']['input']>;
+  /** Specifies which properties to sort the results by */
+  sort?: InputMaybe<RefundablePaymentSortParameter>;
+  /** Takes n results, for use in pagination */
+  take?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type RefundablePaymentSortParameter = {
+  amount?: InputMaybe<SortOrder>;
+  createdAt?: InputMaybe<SortOrder>;
+  id?: InputMaybe<SortOrder>;
+  methodName?: InputMaybe<SortOrder>;
+  /** What can still be refunded */
+  refundableAmount?: InputMaybe<SortOrder>;
+  updatedAt?: InputMaybe<SortOrder>;
 };
 
 export type Region = {

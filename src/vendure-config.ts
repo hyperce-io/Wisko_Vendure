@@ -19,6 +19,8 @@ import { ComplaintPlugin } from './plugins/complaint/complaint.plugin';
 import { FaqPlugin } from './plugins/faq/faq.plugin';
 import { orderCancelReviewedEmailHandler } from './plugins/order-cancel/config/order-cancel-email-handler';
 import { OrderCancelPlugin } from './plugins/order-cancel/order-cancel.plugin';
+import { refundEmailHandler } from './plugins/refund/config/refund-email-handler';
+import { RefundPlugin } from './plugins/refund/refund.plugin';
 import { ReviewsPlugin } from './plugins/reviews/reviews.plugin';
 import { BuyNowPlugin } from './plugins/buy-now/buy-now.plugin';
 import { giftCardEmailHandler } from './plugins/gift-card/config/gift-card-email-handler';
@@ -109,7 +111,7 @@ export const config: VendureConfig = {
             devMode: true,
             outputPath: path.join(__dirname, '../static/email/test-emails'),
             route: 'mailbox',
-            handlers: [...defaultEmailHandlers, giftCardEmailHandler, orderCancelReviewedEmailHandler],
+            handlers: [...defaultEmailHandlers, giftCardEmailHandler, orderCancelReviewedEmailHandler, refundEmailHandler],
             templateLoader: new FileBasedTemplateLoader(path.join(__dirname, '../static/email/templates')),
             globalTemplateVars: {
                 // Links in customer emails point at the storefront; set these per environment.
@@ -137,6 +139,7 @@ export const config: VendureConfig = {
         FaqPlugin.init({}),
         ComplaintPlugin,
         OrderCancelPlugin,
+        RefundPlugin,
         ZitadelPlugin.init({
             issuer: process.env.ZITADEL_ISSUER,
             projectId: process.env.ZITADEL_PROJECT_ID,
