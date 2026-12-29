@@ -1,8 +1,9 @@
-// payment.* from the payment server, applied in the server process (src/index.ts), where OrderEventPublisher hears the settled order.
+// payment.* and refund.* from the payment server, applied in the server process (src/index.ts), where OrderEventPublisher hears the settled order.
 import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import {
     Channel,
     ConfigService,
+    EventBus,
     isGraphQlErrorResult,
     Logger,
     OrderService,
@@ -21,7 +22,10 @@ import {
     PAYMENT_RESULT_DEAD_QUEUE,
     PAYMENT_RESULT_QUEUE,
     PAYMENT_RESULT_RETRY_DELAYS_SECONDS,
+    REFUND_FAILED,
+    REFUND_SUCCEEDED,
 } from './constants';
+import { GatewayRefundResultEvent } from './gateway-refund-result.event';
 import { GatewayPaymentEvent } from './types';
 
 const HEARTBEAT_SECONDS = 30;
@@ -40,6 +44,7 @@ export class PaymentResultConsumer implements OnApplicationShutdown {
         private configService: ConfigService,
         private requestContextService: RequestContextService,
         private orderService: OrderService,
+        private eventBus: EventBus,
     ) {}
 
     async startConsuming(): Promise<void> {
@@ -70,6 +75,7 @@ export class PaymentResultConsumer implements OnApplicationShutdown {
         await channel.assertQueue(PAYMENT_RESULT_QUEUE, { durable: true });
         await channel.assertQueue(PAYMENT_RESULT_DEAD_QUEUE, { durable: true });
         await channel.bindQueue(PAYMENT_RESULT_QUEUE, PAYMENT_EXCHANGE, 'payment.*');
+        await channel.bindQueue(PAYMENT_RESULT_QUEUE, PAYMENT_EXCHANGE, 'refund.*');
         await channel.prefetch(1);
         await channel.consume(PAYMENT_RESULT_QUEUE, message => {
             if (message) void this.processMessage(channel, message);
@@ -86,6 +92,9 @@ export class PaymentResultConsumer implements OnApplicationShutdown {
                     await this.withRetries(() => this.settleOrder(event));
                 } else if (routingKey === PAYMENT_FAILED && event.source === 'vendure') {
                     Logger.info(`Payment ${event.payment_id} for order ${event.order_ref} failed; the order waits for another try`, loggerCtx);
+                } else if ([REFUND_SUCCEEDED, REFUND_FAILED].includes(routingKey) && event.source === 'vendure' && event.refund) {
+                    const refundResult = new GatewayRefundResultEvent(event.refund);
+                    await this.withRetries(() => this.eventBus.publish(refundResult));
                 }
             } catch (error) {
                 this.deadLetter(channel, message, `failed after every retry (${errorText(error)})`);
@@ -101,7 +110,7 @@ export class PaymentResultConsumer implements OnApplicationShutdown {
             try {
                 return await work();
             } catch (error) {
-                Logger.warn(`Settling failed (${errorText(error)}); retrying in ${delaySeconds} s`, loggerCtx);
+                Logger.warn(`Applying the result failed (${errorText(error)}); retrying in ${delaySeconds} s`, loggerCtx);
                 await wait(delaySeconds * 1000);
             }
         }

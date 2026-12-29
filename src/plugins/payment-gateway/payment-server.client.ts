@@ -4,9 +4,10 @@ import { createSign, randomUUID } from 'crypto';
 import { readFile } from 'fs/promises';
 
 import { loggerCtx } from './constants';
-import { GatewayPayment, ServiceKey } from './types';
+import { GatewayPayment, GatewayRefund, ServiceKey } from './types';
 
 const REQUEST_TIMEOUT_MS = 15_000;
+const REFUND_REASON_MAX_LENGTH = 500;
 const ASSERTION_LIFETIME_SECONDS = 300;
 const TOKEN_RENEW_MARGIN_SECONDS = 60;
 
@@ -18,6 +19,24 @@ export interface NewGatewayPayment {
     currency: string;
     returnUrl: string;
     customer: { name: string; email: string; phone: string | null } | null;
+}
+
+export interface NewGatewayRefund {
+    refundId: string;
+    paymentId: string;
+    amount: number;
+    reason: string | null;
+    requestedBy: string | null;
+}
+
+export class PaymentServerError extends Error {
+    constructor(
+        message: string,
+        readonly code: string | null,
+        readonly reason: string | null,
+    ) {
+        super(message);
+    }
 }
 
 /** Calls the Wisko payment server as the wisko-vendure-payments service user. */
@@ -63,13 +82,41 @@ export class PaymentServerClient {
         return this.call<GatewayPayment>('POST', `/payments/${encodeURIComponent(paymentId)}/void`, {});
     }
 
-    private async call<T>(method: 'POST', path: string, body?: object): Promise<T> {
+    /** The same Vendure refund always sends the same key, so asking twice never refunds twice. */
+    createRefund(input: NewGatewayRefund): Promise<GatewayRefund> {
+        return this.call<GatewayRefund>(
+            'POST',
+            `/payments/${encodeURIComponent(input.paymentId)}/refunds`,
+            {
+                amount: input.amount,
+                caller_ref: input.refundId,
+                ...(input.reason ? { reason: input.reason.slice(0, REFUND_REASON_MAX_LENGTH) } : {}),
+                ...(input.requestedBy ? { requested_by: input.requestedBy } : {}),
+            },
+            `vendure-refund-${input.paymentId}-${input.refundId}`,
+        );
+    }
+
+    getPayment(paymentId: string): Promise<GatewayPayment> {
+        return this.call<GatewayPayment>('GET', `/payments/${encodeURIComponent(paymentId)}`);
+    }
+
+    listRefunds(paymentId: string): Promise<GatewayRefund[]> {
+        return this.call<GatewayRefund[]>('GET', `/payments/${encodeURIComponent(paymentId)}/refunds`);
+    }
+
+    private async call<T>(
+        method: 'GET' | 'POST',
+        path: string,
+        body?: object,
+        idempotencyKey: string = randomUUID(),
+    ): Promise<T> {
         const response = await fetch(`${this.setting('PAYMENT_SERVER_URL').replace(/\/$/, '')}${path}`, {
             method,
             headers: {
                 Authorization: `Bearer ${await this.token()}`,
                 Accept: 'application/json',
-                ...(body ? { 'Content-Type': 'application/json', 'Idempotency-Key': randomUUID() } : {}),
+                ...(body ? { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey } : {}),
             },
             body: body ? JSON.stringify(body) : undefined,
             signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -77,11 +124,12 @@ export class PaymentServerClient {
         if (response.status === 401) this.accessToken = null;
         const payload: unknown = await response.json().catch(() => null);
         if (!response.ok) {
-            const message =
-                typeof payload === 'object' && payload !== null && 'error' in payload
-                    ? JSON.stringify(payload.error)
-                    : `answered ${response.status}`;
-            throw new Error(`Payment server ${method} ${path}: ${message}`);
+            const error = errorOf(payload);
+            throw new PaymentServerError(
+                `Payment server ${method} ${path}: ${error ? JSON.stringify(error) : `answered ${response.status}`}`,
+                error?.code ?? null,
+                error?.message ?? null,
+            );
         }
         return payload as T;
     }
@@ -131,6 +179,12 @@ export class PaymentServerClient {
         if (!value) throw new Error(`${name} is not set: online gateway payments are off`);
         return value;
     }
+}
+
+function errorOf(payload: unknown): { code?: string; message?: string } | null {
+    return typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'object'
+        ? payload.error
+        : null;
 }
 
 function base64url(text: string): string {

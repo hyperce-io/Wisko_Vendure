@@ -1,0 +1,17 @@
+{{> header title="Your refund" }}
+
+<mj-section background-color="#f5f5f5">
+    <mj-column>
+        <mj-text>
+            Dear {{#if firstName}}{{ firstName }}{{else}}customer{{/if}},
+        </mj-text>
+        <mj-text>
+            We have refunded {{ formatMoney amount currencyCode 'en' }} for your order <strong>{{ orderCode }}</strong>.
+        </mj-text>
+        <mj-text>
+            It goes back the way you paid. A bank can take a few days to show it.
+        </mj-text>
+    </mj-column>
+</mj-section>
+
+{{> footer }}

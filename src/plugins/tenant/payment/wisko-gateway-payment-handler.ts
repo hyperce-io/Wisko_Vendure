@@ -1,11 +1,11 @@
-import { LanguageCode, PaymentMethodHandler } from "@vendure/core";
+import { Injector, LanguageCode, PaymentMethodHandler } from "@vendure/core";
 
-import { PaymentServerClient } from "../../payment-gateway/payment-server.client";
+import { GatewayRefundService } from "../../refund/services/gateway-refund.service";
 
 export const WISKO_GATEWAY_PAYMENT_HANDLER_CODE =
   "wisko-gateway-payment-handler";
 
-let paymentServer: PaymentServerClient;
+let gatewayRefundService: GatewayRefundService;
 
 export const wiskoGatewayPaymentHandler = new PaymentMethodHandler({
   code: WISKO_GATEWAY_PAYMENT_HANDLER_CODE,
@@ -29,6 +29,10 @@ export const wiskoGatewayPaymentHandler = new PaymentMethodHandler({
     },
   },
 
+  init(injector: Injector) {
+    gatewayRefundService = injector.get(GatewayRefundService);
+  },
+
   createPayment: (ctx, order, amount) => ({
     amount,
     state: "Declined" as const,
@@ -38,4 +42,6 @@ export const wiskoGatewayPaymentHandler = new PaymentMethodHandler({
   cancelPayment: async () => {
     return { success: false };
   },
+  createRefund: (ctx, input, amount, order, payment) =>
+    gatewayRefundService.start(payment),
 });
