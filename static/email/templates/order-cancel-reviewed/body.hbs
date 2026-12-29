@@ -1,0 +1,23 @@
+{{> header title="Your cancel request" }}
+
+<mj-section background-color="#f5f5f5">
+    <mj-column>
+        <mj-text>
+            Dear {{#if firstName}}{{ firstName }}{{else}}customer{{/if}},
+        </mj-text>
+        {{#if isAccepted}}
+        <mj-text>
+            Your order <strong>{{ orderCode }}</strong> has been cancelled, as you asked.
+        </mj-text>
+        {{else}}
+        <mj-text>
+            We could not cancel your order <strong>{{ orderCode }}</strong>.
+        </mj-text>
+        <mj-text>
+            Reason: {{ rejectionReason }}
+        </mj-text>
+        {{/if}}
+    </mj-column>
+</mj-section>
+
+{{> footer }}

@@ -22,6 +22,7 @@ export type Scalars = {
 export type ActiveOrderResult = NoActiveOrderError | Order;
 
 export type AddItemInput = {
+  customFields?: InputMaybe<OrderLineCustomFieldsInput>;
   productVariantId: Scalars['ID']['input'];
   quantity: Scalars['Int']['input'];
 };
@@ -190,6 +191,7 @@ export type Channel = Node & {
 
 export type ChannelCustomFields = {
   __typename?: 'ChannelCustomFields';
+  birthdayDiscountPercent?: Maybe<Scalars['Int']['output']>;
   erpChannelId?: Maybe<Scalars['String']['output']>;
 };
 
@@ -515,8 +517,12 @@ export type CreateComplaintInput = {
   orderId: Scalars['ID']['input'];
 };
 
+export type CreateCustomerCustomFieldsInput = {
+  dateOfBirth?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
 export type CreateCustomerInput = {
-  customFields?: InputMaybe<Scalars['JSON']['input']>;
+  customFields?: InputMaybe<CreateCustomerCustomFieldsInput>;
   emailAddress: Scalars['String']['input'];
   firstName: Scalars['String']['input'];
   lastName: Scalars['String']['input'];
@@ -903,6 +909,7 @@ export type CustomerOrdersArgs = {
 
 export type CustomerCustomFields = {
   __typename?: 'CustomerCustomFields';
+  dateOfBirth?: Maybe<Scalars['DateTime']['output']>;
   erpCustomerId?: Maybe<Scalars['String']['output']>;
   wishlistItems?: Maybe<Array<WishlistItem>>;
 };
@@ -911,6 +918,7 @@ export type CustomerFilterParameter = {
   _and?: InputMaybe<Array<CustomerFilterParameter>>;
   _or?: InputMaybe<Array<CustomerFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
+  dateOfBirth?: InputMaybe<DateOperators>;
   emailAddress?: InputMaybe<StringOperators>;
   erpCustomerId?: InputMaybe<StringOperators>;
   firstName?: InputMaybe<StringOperators>;
@@ -957,6 +965,7 @@ export type CustomerListOptions = {
 
 export type CustomerSortParameter = {
   createdAt?: InputMaybe<SortOrder>;
+  dateOfBirth?: InputMaybe<SortOrder>;
   emailAddress?: InputMaybe<SortOrder>;
   erpCustomerId?: InputMaybe<SortOrder>;
   firstName?: InputMaybe<SortOrder>;
@@ -1390,6 +1399,23 @@ export type FulfillmentLine = {
   orderLineId: Scalars['ID']['output'];
   quantity: Scalars['Int']['output'];
 };
+
+export type GiftCardBalance = {
+  __typename?: 'GiftCardBalance';
+  balance: Scalars['Money']['output'];
+  currencyCode: CurrencyCode;
+  expiresAt: Scalars['DateTime']['output'];
+  last4: Scalars['String']['output'];
+  status: GiftCardStatus;
+};
+
+export enum GiftCardStatus {
+  ACTIVE = 'ACTIVE',
+  BLOCKED = 'BLOCKED',
+  CANCELLED = 'CANCELLED',
+  EXPIRED = 'EXPIRED',
+  USED = 'USED'
+}
 
 export enum GlobalFlag {
   FALSE = 'FALSE',
@@ -2027,6 +2053,8 @@ export type Mutation = {
   removeFromWishlist: WishlistResponse;
   /** Remove an OrderLine from the Order */
   removeOrderLine: RemoveOrderItemsResult;
+  /** Asks the store to cancel a placed order that has not shipped. One request per order */
+  requestOrderCancel: OrderCancelRequest;
   /** Requests a password reset email to be sent */
   requestPasswordReset?: Maybe<RequestPasswordResetResult>;
   /**
@@ -2087,6 +2115,7 @@ export type Mutation = {
 
 
 export type MutationAddItemToOrderArgs = {
+  customFields?: InputMaybe<OrderLineCustomFieldsInput>;
   productVariantId: Scalars['ID']['input'];
   quantity: Scalars['Int']['input'];
 };
@@ -2108,6 +2137,7 @@ export type MutationAddToWishlistArgs = {
 
 
 export type MutationAdjustOrderLineArgs = {
+  customFields?: InputMaybe<OrderLineCustomFieldsInput>;
   orderLineId: Scalars['ID']['input'];
   quantity: Scalars['Int']['input'];
 };
@@ -2174,6 +2204,11 @@ export type MutationRemoveFromWishlistArgs = {
 
 export type MutationRemoveOrderLineArgs = {
   orderLineId: Scalars['ID']['input'];
+};
+
+
+export type MutationRequestOrderCancelArgs = {
+  input: RequestOrderCancelInput;
 };
 
 
@@ -2337,6 +2372,8 @@ export type Order = Node & {
   /** An order is active as long as the payment process has not been completed */
   active: Scalars['Boolean']['output'];
   billingAddress?: Maybe<OrderAddress>;
+  /** The customer's request to cancel this order, or null when there is none */
+  cancelRequest?: Maybe<OrderCancelRequest>;
   /** A unique code for the Order */
   code: Scalars['String']['output'];
   /** An array of all coupon codes applied to the Order */
@@ -2410,6 +2447,23 @@ export type OrderAddress = {
   streetLine2?: Maybe<Scalars['String']['output']>;
 };
 
+export type OrderCancelRequest = Node & {
+  __typename?: 'OrderCancelRequest';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  order: Order;
+  reason: Scalars['String']['output'];
+  rejectionReason?: Maybe<Scalars['String']['output']>;
+  status: OrderCancelRequestStatus;
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export enum OrderCancelRequestStatus {
+  ACCEPTED = 'ACCEPTED',
+  REJECTED = 'REJECTED',
+  REQUESTED = 'REQUESTED'
+}
+
 export type OrderCustomFields = {
   __typename?: 'OrderCustomFields';
   erpInvoice?: Maybe<Asset>;
@@ -2418,6 +2472,11 @@ export type OrderCustomFields = {
   erpInvoiceNumber?: Maybe<Scalars['String']['output']>;
   erpInvoiceStatus?: Maybe<Scalars['String']['output']>;
   gstin?: Maybe<Scalars['String']['output']>;
+  utmCampaign?: Maybe<Scalars['String']['output']>;
+  utmContent?: Maybe<Scalars['String']['output']>;
+  utmMedium?: Maybe<Scalars['String']['output']>;
+  utmSource?: Maybe<Scalars['String']['output']>;
+  utmTerm?: Maybe<Scalars['String']['output']>;
 };
 
 export type OrderFilterParameter = {
@@ -2459,6 +2518,11 @@ export type OrderFilterParameter = {
   totalWithTax?: InputMaybe<NumberOperators>;
   type?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
+  utmCampaign?: InputMaybe<StringOperators>;
+  utmContent?: InputMaybe<StringOperators>;
+  utmMedium?: InputMaybe<StringOperators>;
+  utmSource?: InputMaybe<StringOperators>;
+  utmTerm?: InputMaybe<StringOperators>;
 };
 
 /** Returned when an order operation is rejected by an OrderInterceptor method. */
@@ -2480,7 +2544,7 @@ export type OrderLimitError = ErrorResult & {
 export type OrderLine = Node & {
   __typename?: 'OrderLine';
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
+  customFields?: Maybe<OrderLineCustomFields>;
   /** The price of the line including discounts, excluding tax */
   discountedLinePrice: Scalars['Money']['output'];
   /** The price of the line including discounts and tax */
@@ -2539,6 +2603,19 @@ export type OrderLine = Node & {
   /** Non-zero if the unitPriceWithTax has changed since it was initially added to Order */
   unitPriceWithTaxChangeSinceAdded: Scalars['Money']['output'];
   updatedAt: Scalars['DateTime']['output'];
+};
+
+export type OrderLineCustomFields = {
+  __typename?: 'OrderLineCustomFields';
+  giftCardMessage?: Maybe<Scalars['String']['output']>;
+  giftCardRecipientEmail?: Maybe<Scalars['String']['output']>;
+  giftCardRecipientName?: Maybe<Scalars['String']['output']>;
+};
+
+export type OrderLineCustomFieldsInput = {
+  giftCardMessage?: InputMaybe<Scalars['String']['input']>;
+  giftCardRecipientEmail?: InputMaybe<Scalars['String']['input']>;
+  giftCardRecipientName?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type OrderList = PaginatedList & {
@@ -2608,6 +2685,11 @@ export type OrderSortParameter = {
   /** The final payable amount. Equal to subTotalWithTax plus shippingWithTax */
   totalWithTax?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
+  utmCampaign?: InputMaybe<SortOrder>;
+  utmContent?: InputMaybe<SortOrder>;
+  utmMedium?: InputMaybe<SortOrder>;
+  utmSource?: InputMaybe<SortOrder>;
+  utmTerm?: InputMaybe<SortOrder>;
 };
 
 /** Returned if there is an error in transitioning the Order state */
@@ -3301,6 +3383,7 @@ export type ProductVariantCustomFields = {
   description?: Maybe<Scalars['String']['output']>;
   erpBrand?: Maybe<Scalars['String']['output']>;
   erpItemGroups?: Maybe<Array<Scalars['String']['output']>>;
+  isGiftCard?: Maybe<Scalars['Boolean']['output']>;
   seoDescription?: Maybe<Scalars['String']['output']>;
   seoSchema?: Maybe<Scalars['String']['output']>;
   seoTitle?: Maybe<Scalars['String']['output']>;
@@ -3318,6 +3401,7 @@ export type ProductVariantFilterParameter = {
   erpBrand?: InputMaybe<StringOperators>;
   erpItemGroups?: InputMaybe<StringListOperators>;
   id?: InputMaybe<IdOperators>;
+  isGiftCard?: InputMaybe<BooleanOperators>;
   languageCode?: InputMaybe<StringOperators>;
   name?: InputMaybe<StringOperators>;
   price?: InputMaybe<NumberOperators>;
@@ -3358,6 +3442,7 @@ export type ProductVariantSortParameter = {
   description?: InputMaybe<SortOrder>;
   erpBrand?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
+  isGiftCard?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
   price?: InputMaybe<SortOrder>;
   priceWithTax?: InputMaybe<SortOrder>;
@@ -3517,6 +3602,7 @@ export type Query = {
    * When omitted, returns a paginated global list (backwards compatible).
    */
   faqs: FaqList;
+  giftCardBalance: GiftCardBalance;
   /** Returns information about the current authenticated User */
   me?: Maybe<CurrentUser>;
   /** Returns the possible next states that the activeOrder can transition to */
@@ -3577,6 +3663,11 @@ export type QueryFaqsArgs = {
   id?: InputMaybe<Scalars['String']['input']>;
   options?: InputMaybe<FaqListOptions>;
   target?: InputMaybe<FaqTargetType>;
+};
+
+
+export type QueryGiftCardBalanceArgs = {
+  code: Scalars['String']['input'];
 };
 
 
@@ -3665,7 +3756,12 @@ export type RegionTranslation = {
 
 export type RegisterCustomerAccountResult = MissingPasswordError | NativeAuthStrategyError | PasswordValidationError | Success;
 
+export type RegisterCustomerCustomFieldsInput = {
+  dateOfBirth?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
 export type RegisterCustomerInput = {
+  customFields?: InputMaybe<RegisterCustomerCustomFieldsInput>;
   emailAddress: Scalars['String']['input'];
   firstName?: InputMaybe<Scalars['String']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
@@ -3694,6 +3790,11 @@ export type RelationCustomFieldConfig = CustomField & {
 };
 
 export type RemoveOrderItemsResult = Order | OrderInterceptorError | OrderModificationError;
+
+export type RequestOrderCancelInput = {
+  orderId: Scalars['ID']['input'];
+  reason: Scalars['String']['input'];
+};
 
 export type RequestPasswordResetResult = NativeAuthStrategyError | Success;
 
@@ -4104,10 +4205,14 @@ export type UpdateAddressInput = {
   streetLine2?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type UpdateCustomerCustomFieldsInput = {
+  dateOfBirth?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
 export type UpdateCustomerEmailAddressResult = IdentifierChangeTokenExpiredError | IdentifierChangeTokenInvalidError | NativeAuthStrategyError | Success;
 
 export type UpdateCustomerInput = {
-  customFields?: InputMaybe<Scalars['JSON']['input']>;
+  customFields?: InputMaybe<UpdateCustomerCustomFieldsInput>;
   firstName?: InputMaybe<Scalars['String']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
@@ -4128,6 +4233,11 @@ export type UpdateMultipleOrderItemsResult = {
 
 export type UpdateOrderCustomFieldsInput = {
   gstin?: InputMaybe<Scalars['String']['input']>;
+  utmCampaign?: InputMaybe<Scalars['String']['input']>;
+  utmContent?: InputMaybe<Scalars['String']['input']>;
+  utmMedium?: InputMaybe<Scalars['String']['input']>;
+  utmSource?: InputMaybe<Scalars['String']['input']>;
+  utmTerm?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateOrderInput = {
