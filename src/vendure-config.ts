@@ -17,6 +17,8 @@ import { PaymentGatewayPlugin } from './plugins/payment-gateway/payment-gateway.
 import { TenantPlugin } from './plugins/tenant/tenant.plugin';
 import { ComplaintPlugin } from './plugins/complaint/complaint.plugin';
 import { FaqPlugin } from './plugins/faq/faq.plugin';
+import { orderCancelReviewedEmailHandler } from './plugins/order-cancel/config/order-cancel-email-handler';
+import { OrderCancelPlugin } from './plugins/order-cancel/order-cancel.plugin';
 import { ReviewsPlugin } from './plugins/reviews/reviews.plugin';
 import { BuyNowPlugin } from './plugins/buy-now/buy-now.plugin';
 import { giftCardEmailHandler } from './plugins/gift-card/config/gift-card-email-handler';
@@ -107,7 +109,7 @@ export const config: VendureConfig = {
             devMode: true,
             outputPath: path.join(__dirname, '../static/email/test-emails'),
             route: 'mailbox',
-            handlers: [...defaultEmailHandlers, giftCardEmailHandler],
+            handlers: [...defaultEmailHandlers, giftCardEmailHandler, orderCancelReviewedEmailHandler],
             templateLoader: new FileBasedTemplateLoader(path.join(__dirname, '../static/email/templates')),
             globalTemplateVars: {
                 // Links in customer emails point at the storefront; set these per environment.
@@ -134,6 +136,7 @@ export const config: VendureConfig = {
         ReviewsPlugin,
         FaqPlugin.init({}),
         ComplaintPlugin,
+        OrderCancelPlugin,
         ZitadelPlugin.init({
             issuer: process.env.ZITADEL_ISSUER,
             projectId: process.env.ZITADEL_PROJECT_ID,
