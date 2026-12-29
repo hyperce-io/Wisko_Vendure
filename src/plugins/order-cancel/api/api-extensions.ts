@@ -42,6 +42,11 @@ export const adminApiExtensions = gql`
         rejectionReason: String!
     }
 
+    input CancelWholeOrderInput {
+        orderId: ID!
+        reason: String!
+    }
+
     extend type Query {
         orderCancelRequests(options: OrderCancelRequestListOptions): OrderCancelRequestList!
         orderCancelRequest(id: ID!): OrderCancelRequest
@@ -51,6 +56,8 @@ export const adminApiExtensions = gql`
         "Cancels the whole order"
         acceptOrderCancelRequest(id: ID!): OrderCancelRequest!
         rejectOrderCancelRequest(input: RejectOrderCancelRequestInput!): OrderCancelRequest!
+        "Cancels a placed order that has not shipped, without a request from the customer"
+        cancelWholeOrder(input: CancelWholeOrderInput!): Order!
     }
 `;
 

@@ -1,8 +1,9 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Allow, Ctx, PaginatedList, Permission, RequestContext, Transaction } from '@vendure/core';
+import { Allow, Ctx, Order, PaginatedList, Permission, RequestContext, Transaction } from '@vendure/core';
 
 import {
     MutationAcceptOrderCancelRequestArgs,
+    MutationCancelWholeOrderArgs,
     MutationRejectOrderCancelRequestArgs,
     QueryOrderCancelRequestArgs,
     QueryOrderCancelRequestsArgs,
@@ -50,5 +51,15 @@ export class OrderCancelRequestAdminResolver {
         @Args() args: MutationRejectOrderCancelRequestArgs,
     ): Promise<OrderCancelRequest> {
         return this.orderCancelRequestService.reject(ctx, args.input);
+    }
+
+    @Transaction()
+    @Mutation()
+    @Allow(Permission.UpdateOrder)
+    async cancelWholeOrder(
+        @Ctx() ctx: RequestContext,
+        @Args() args: MutationCancelWholeOrderArgs,
+    ): Promise<Order> {
+        return this.orderCancelRequestService.cancelWholeOrder(ctx, args.input);
     }
 }

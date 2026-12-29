@@ -72,6 +72,15 @@ export const rejectOrderCancelRequestMutation = graphql(`
     }
 `);
 
+export const cancelWholeOrderMutation = graphql(`
+    mutation CancelWholeOrder($input: CancelWholeOrderInput!) {
+        cancelWholeOrder(input: $input) {
+            id
+            state
+        }
+    }
+`);
+
 export const cancelRequestViewerPermissionsQuery = graphql(`
     query GetCancelRequestViewerPermissions {
         me {

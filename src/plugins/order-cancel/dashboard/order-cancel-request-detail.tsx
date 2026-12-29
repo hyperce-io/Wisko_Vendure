@@ -104,7 +104,7 @@ function OrderCancelRequestDetailPage({ route }: { route: AnyRoute }) {
                 <div className="space-y-2">
                   <p className="text-sm">
                     Accepting cancels the whole order, puts its stock back and e-mails the customer.
-                    {paidAmount > 0 ? ' It does not send the money back: refund the payment separately.' : ''}
+                    {paidAmount > 0 ? ' Check the refund in the Refunds tab.' : ''}
                   </p>
                   <ConfirmationDialog
                     title={`Cancel order ${order.code}?`}

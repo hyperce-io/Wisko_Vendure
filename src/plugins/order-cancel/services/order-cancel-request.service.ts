@@ -16,7 +16,11 @@ import {
 } from '@vendure/core';
 import { FindOptionsWhere } from 'typeorm';
 
-import { OrderCancelRequestListOptions, RejectOrderCancelRequestInput } from '../../../codegen/adminTypes';
+import {
+    CancelWholeOrderInput,
+    OrderCancelRequestListOptions,
+    RejectOrderCancelRequestInput,
+} from '../../../codegen/adminTypes';
 import { RequestOrderCancelInput } from '../../../codegen/shopTypes';
 import { lockOrderRow } from '../../shared/lock-order-row';
 import { CANCELLABLE_ORDER_STATES } from '../constants';
@@ -88,23 +92,24 @@ export class OrderCancelRequestService {
             .save(new OrderCancelRequest({ order, reason, status: OrderCancelRequestStatus.Requested }));
     }
 
-    /** Cancels the whole order. The request itself is marked accepted by the order process, in the same transaction. */
+    /** The request itself is marked accepted by the order process, in the same transaction. */
     async accept(ctx: RequestContext, id: ID): Promise<OrderCancelRequest> {
         const { order } = await this.findWaitingRequest(ctx, id);
-        this.assertCancellable(order);
-        await this.cancelPreparedFulfillments(ctx, order);
-        const cancelledOrder = await this.orderService.cancelOrder(ctx, {
-            orderId: order.id,
-            reason: 'Cancel request from the customer',
-            cancelShipping: true,
-        });
-        if (isGraphQlErrorResult(cancelledOrder)) {
-            throw new UserInputError(
-                'transitionError' in cancelledOrder ? cancelledOrder.transitionError : cancelledOrder.message,
-            );
-        }
-        await this.cancelUncollectedPayments(ctx, order);
+        await this.cancelUnshippedOrder(ctx, order, 'Cancel request from the customer');
         return this.findOne(ctx, id);
+    }
+
+    async cancelWholeOrder(ctx: RequestContext, input: CancelWholeOrderInput): Promise<Order> {
+        const reason = input.reason.trim();
+        if (!reason) {
+            throw new UserInputError('Give a reason for cancelling this order.');
+        }
+        await lockOrderRow(this.connection, ctx, input.orderId);
+        const order = await this.connection.getEntityOrThrow(ctx, Order, input.orderId, {
+            relations: ['payments'],
+            channelId: ctx.channelId,
+        });
+        return this.cancelUnshippedOrder(ctx, order, reason);
     }
 
     async reject(ctx: RequestContext, input: RejectOrderCancelRequestInput): Promise<OrderCancelRequest> {
@@ -146,6 +151,23 @@ export class OrderCancelRequestService {
             throw new UserInputError(`This request was already ${cancelRequest.status.toLowerCase()}.`);
         }
         return cancelRequest;
+    }
+
+    private async cancelUnshippedOrder(ctx: RequestContext, order: Order, reason: string): Promise<Order> {
+        this.assertCancellable(order);
+        await this.cancelPreparedFulfillments(ctx, order);
+        const cancelledOrder = await this.orderService.cancelOrder(ctx, {
+            orderId: order.id,
+            reason,
+            cancelShipping: true,
+        });
+        if (isGraphQlErrorResult(cancelledOrder)) {
+            throw new UserInputError(
+                'transitionError' in cancelledOrder ? cancelledOrder.transitionError : cancelledOrder.message,
+            );
+        }
+        await this.cancelUncollectedPayments(ctx, order);
+        return cancelledOrder;
     }
 
     private assertCancellable(order: Order): void {

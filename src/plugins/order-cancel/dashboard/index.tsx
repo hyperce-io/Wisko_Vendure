@@ -1,5 +1,6 @@
 import { api, defineDashboardExtension } from '@vendure/dashboard';
 
+import { CancelOrderButton } from './cancel-order-button';
 import { orderCancelRequestDetail } from './order-cancel-request-detail';
 import { orderCancelRequestList } from './order-cancel-request-list';
 import { cancelRequestViewerPermissionsQuery, waitingOrderCancelRequestCountQuery } from './order-cancel-request.graphql';
@@ -39,6 +40,14 @@ export default defineDashboardExtension({
           onClick: () => window.location.assign('/dashboard/order-cancel-requests'),
         },
       ],
+    },
+  ],
+  actionBarItems: [
+    {
+      id: 'cancel-order-button',
+      pageId: 'order-detail',
+      requiresPermission: ['UpdateOrder'],
+      component: ({ context }) => <CancelOrderButton order={context.entity} />,
     },
   ],
   routes: [orderCancelRequestList, orderCancelRequestDetail],

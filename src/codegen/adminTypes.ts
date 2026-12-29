@@ -491,6 +491,11 @@ export type CancelPaymentError = ErrorResult & {
 
 export type CancelPaymentResult = CancelPaymentError | Payment | PaymentStateTransitionError;
 
+export type CancelWholeOrderInput = {
+  orderId: Scalars['ID']['input'];
+  reason: Scalars['String']['input'];
+};
+
 export type Cancellation = Node & StockMovement & {
   __typename?: 'Cancellation';
   createdAt: Scalars['DateTime']['output'];
@@ -3341,6 +3346,8 @@ export type Mutation = {
   cancelJob: Job;
   cancelOrder: CancelOrderResult;
   cancelPayment: CancelPaymentResult;
+  /** Cancels a placed order that has not shipped, without a request from the customer */
+  cancelWholeOrder: Order;
   /** Create a new Administrator */
   createAdministrator: Administrator;
   /**
@@ -3859,6 +3866,11 @@ export type MutationCancelOrderArgs = {
 
 export type MutationCancelPaymentArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationCancelWholeOrderArgs = {
+  input: CancelWholeOrderInput;
 };
 
 
